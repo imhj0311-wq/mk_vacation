@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -10,7 +9,6 @@
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;900&display=swap" rel="stylesheet">
-
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getFirestore, collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -32,7 +30,6 @@
         window.firebaseReady = true;
         window.dispatchEvent(new Event('firebase-ready'));
     </script>
-
     <style>
         body { font-family: 'Pretendard', sans-serif; }
         .scale-in { animation: scaleIn 0.2s ease-out; }
@@ -59,6 +56,7 @@ const SUB_OPTIONS = {
 /* 달력 칩에 표시할 라벨 */
 const getChipLabel = (v) => {
     if (v.type === '1.0')   return '연차';
+    if (v.type === 'WELFARE') return v.subType || '복지 연차';
     if (v.type === 'MANO')  return (v.subType === '오전마노(2h 늦참)' || v.subType === '마노(2h 늦참)') ? '오전마노' : '오후마노';
     if (v.type === '0.5')   return v.subType === '오전반차' ? '오전반차' : '오후반차';
     if (v.type === '0.25') {
@@ -70,10 +68,11 @@ const getChipLabel = (v) => {
 };
 
 const TYPE_STYLE = {
-    '1.0' : { bg: '#6366f122', border: '#6366f1', text: '#4338ca' },
-    '0.5' : { bg: '#f59e0b22', border: '#f59e0b', text: '#b45309' },
-    '0.25': { bg: '#ec489922', border: '#ec4899', text: '#9d174d' },
-    'MANO': { bg: '#10b98122', border: '#10b981', text: '#065f46' },
+    '1.0' : { bg: '#6366f122', border: '#6366f1', text: '#4338ca' },     // Indigo (기존 연차)
+    'WELFARE': { bg: '#3b82f622', border: '#3b82f6', text: '#1d4ed8' },  // Blue (복지 연차)
+    '0.5' : { bg: '#f59e0b22', border: '#f59e0b', text: '#b45309' },     // Amber (반차)
+    '0.25': { bg: '#ec489922', border: '#ec4899', text: '#9d174d' },     // Pink (반반차)
+    'MANO': { bg: '#10b98122', border: '#10b981', text: '#065f46' },     // Emerald (마노)
 };
 
 const MEMBER_COLORS = [
@@ -186,7 +185,7 @@ const App = () => {
         if (!vacationForm.memberId || !vacationForm.startDate) return;
         const entry = {
             ...vacationForm,
-            endDate: vacationForm.type === '1.0'
+            endDate: (vacationForm.type === '1.0' || vacationForm.type === 'WELFARE')
                 ? (vacationForm.endDate || vacationForm.startDate)
                 : vacationForm.startDate,
         };
@@ -213,7 +212,8 @@ const App = () => {
     /* 연차 계산 */
     const calcUsed = (memberId) => {
         const raw = vacations.filter(v => v.memberId === memberId).reduce((acc, v) => {
-            if (v.type === 'MANO') return acc;
+            // 마노데이와 복지 연차는 개인 잔여 연차 차감 산정에서 제외
+            if (v.type === 'MANO' || v.type === 'WELFARE') return acc;
             if (v.type === '1.0') {
                 const diff = Math.ceil(Math.abs(new Date(v.endDate || v.startDate) - new Date(v.startDate)) / 86400000) + 1;
                 return acc + diff;
@@ -261,7 +261,13 @@ const App = () => {
                 </div>
                 {/* 범례 */}
                 <div className="flex items-center justify-center gap-4 mt-3 flex-wrap">
-                    {[['1.0','#6366f1','연차'],['0.5','#f59e0b','반차'],['0.25','#ec4899','반반차'],['MANO','#10b981','마노']].map(([type, color, label]) => (
+                    {[
+                        ['1.0', '#6366f1', '연차'],
+                        ['WELFARE', '#3b82f6', '복지 연차'],
+                        ['0.5', '#f59e0b', '반차'],
+                        ['0.25', '#ec4899', '반반차'],
+                        ['MANO', '#10b981', '마노']
+                    ].map(([type, color, label]) => (
                         <div key={type} className="flex items-center gap-1.5">
                             <span style={{ width:10, height:10, borderRadius:3, background:color, display:'inline-block' }}></span>
                             <span style={{ fontSize:11, color:'#64748b', fontWeight:700 }}>{label}</span>
@@ -317,7 +323,8 @@ const App = () => {
                     <div className="bg-green-600 rounded-[2rem] p-6 text-white shadow-xl">
                         <h4 className="font-bold mb-1 text-sm">☁️ 1본부 2팀 휴가 관리 페이지</h4>
                         <p className="text-[10px] opacity-80 leading-relaxed">불편 사항은 팀장에게 공유.</p>
-                        <p className="text-[10px] opacity-60 mt-2">멤버: {members.length}명 · 일정: {vacations.length}건</p>
+                        <p className="text-[10px] opacity-95 leading-relaxed mt-1 font-semibold text-green-100">※ 복지 연차 및 마노데이는 개인 연차 일수에서 제외됩니다.</p>
+                        <p className="text-[10px] opacity-60 mt-3">멤버: {members.length}명 · 일정: {vacations.length}건</p>
                     </div>
                 </div>
 
@@ -433,34 +440,53 @@ const App = () => {
                                     {members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
                                 </select>
                                 <select value={vacationForm.type}
-                                    onChange={e => setVacationForm({...vacationForm, type: e.target.value, subType: SUB_OPTIONS[e.target.value][0]})}
+                                    onChange={e => {
+                                        const nextType = e.target.value;
+                                        setVacationForm({
+                                            ...vacationForm,
+                                            type: nextType,
+                                            subType: nextType === 'WELFARE' ? '' : SUB_OPTIONS[nextType][0]
+                                        });
+                                    }}
                                     className="p-4 bg-slate-50 rounded-2xl font-bold outline-none border border-slate-100">
                                     <option value="1.0">연차 (1.0)</option>
+                                    <option value="WELFARE">복지 연차</option>
                                     <option value="0.5">반차 (0.5)</option>
                                     <option value="0.25">반반차 (0.25)</option>
                                     <option value="MANO">마노데이 (0.0)</option>
                                 </select>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-2">
-                                {SUB_OPTIONS[vacationForm.type].map(opt => (
-                                    <button key={opt}
-                                        onClick={() => setVacationForm({...vacationForm, subType: opt})}
-                                        className={`p-3 rounded-xl border-2 text-[10px] font-black transition-all
-                                            ${vacationForm.subType===opt ? 'bg-indigo-600 border-indigo-600 text-white shadow-md' : 'bg-white text-slate-400 border-slate-100'}`}>
-                                        {opt}
-                                    </button>
-                                ))}
-                            </div>
+                            {/* 복지 연차일 경우 자유 텍스트 입력 노출, 그 외의 경우 기존 공통 선택 버튼 노출 */}
+                            {vacationForm.type === 'WELFARE' ? (
+                                <div className="w-full">
+                                    <p className="text-[10px] font-black text-slate-400 mb-1 ml-1">세부 항목 (사용자 직접 입력)</p>
+                                    <input type="text" placeholder="예: 생일 휴가, 포상 휴가, 오전 2h 등 사유를 직접 기입" 
+                                        value={vacationForm.subType || ''}
+                                        onChange={e => setVacationForm({...vacationForm, subType: e.target.value})}
+                                        className="w-full p-4 bg-slate-50 rounded-2xl font-bold outline-none border border-slate-100 placeholder:text-slate-300" />
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-2 gap-2">
+                                    {SUB_OPTIONS[vacationForm.type].map(opt => (
+                                        <button key={opt}
+                                            onClick={() => setVacationForm({...vacationForm, subType: opt})}
+                                            className={`p-3 rounded-xl border-2 text-[10px] font-black transition-all
+                                                ${vacationForm.subType===opt ? 'bg-indigo-600 border-indigo-600 text-white shadow-md' : 'bg-white text-slate-400 border-slate-100'}`}>
+                                            {opt}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <p className="text-[10px] font-black text-slate-400 mb-1 ml-1">시작일</p>
                                     <input type="date" value={vacationForm.startDate}
-                                        onChange={e => setVacationForm({...vacationForm, startDate: e.target.value, endDate: vacationForm.type==='1.0'?vacationForm.endDate:e.target.value})}
+                                        onChange={e => setVacationForm({...vacationForm, startDate: e.target.value, endDate: (vacationForm.type==='1.0' || vacationForm.type==='WELFARE')?vacationForm.endDate:e.target.value})}
                                         className="w-full p-4 bg-slate-50 rounded-2xl font-bold outline-none border border-slate-100" />
                                 </div>
-                                {vacationForm.type==='1.0' && (
+                                {(vacationForm.type==='1.0' || vacationForm.type==='WELFARE') && (
                                     <div>
                                         <p className="text-[10px] font-black text-slate-400 mb-1 ml-1">종료일</p>
                                         <input type="date" value={vacationForm.endDate}
