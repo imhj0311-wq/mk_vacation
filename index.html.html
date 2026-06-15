@@ -312,7 +312,7 @@ const App = () => {
 
             <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-                {/* 왼쪽: 멤버 현황 */}
+                {/* 왼쪽: 멤버 현황 (3칸 비율 동일 유지) */}
                 <div className="lg:col-span-3 space-y-6">
                     <div className="bg-white rounded-[2rem] p-6 shadow-xl border border-slate-100">
                         <div className="flex justify-between items-center mb-5">
@@ -362,8 +362,10 @@ const App = () => {
                     </div>
                 </div>
 
-                {/* 가운데: 달력 (3분할 레이아웃 적용으로 col-span-6 변경) */}
-                <div className="lg:col-span-6">
+                {/* 오른쪽: 달력 & 익명 건의함 스택 (9칸 비율 복구) */}
+                <div className="lg:col-span-9 space-y-8">
+                    
+                    {/* 달력 카드 (원래 크기로 복귀) */}
                     <div className="bg-white rounded-[2rem] p-6 shadow-xl border border-slate-100">
                         <div className="flex justify-between items-center mb-6">
                             <h2 className="text-2xl font-black">{year}년 {month + 1}월</h2>
@@ -420,76 +422,82 @@ const App = () => {
                             })}
                         </div>
                     </div>
-                </div>
 
-                {/* 오른쪽: 실시간 익명 건의함 */}
-                <div className="lg:col-span-3 space-y-6">
-                    <div className="bg-white rounded-[2rem] p-6 shadow-xl border border-slate-100 flex flex-col h-full">
-                        <div className="flex justify-between items-center mb-5">
-                            <h3 className="text-lg font-black text-rose-500 flex items-center gap-1.5">
-                                <span>📢</span> 익명 건의함
+                    {/* 실시간 익명 건의함 카드 (달력 하단 배치로 더욱 넓고 시원하게 개편) */}
+                    <div className="bg-white rounded-[2rem] p-6 shadow-xl border border-slate-100">
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="text-xl font-black text-rose-500 flex items-center gap-2">
+                                <span>📢</span> 1본부 2팀 익명 건의함
                             </h3>
-                            <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full">
-                                {suggestions.length}개
+                            <span className="text-xs font-bold text-slate-400 bg-slate-100 px-3 py-1 rounded-full">
+                                총 {suggestions.length}개의 의견
                             </span>
                         </div>
 
-                        {/* 의견 등록 폼 */}
-                        <div className="mb-6">
-                            <textarea
-                                value={newSuggestion}
-                                onChange={e => setNewSuggestion(e.target.value)}
-                                placeholder="익명으로 팀을 위한 따뜻한 건의나 의견을 남겨보세요."
-                                maxLength={300}
-                                className="w-full h-24 p-3.5 bg-slate-50 rounded-2xl outline-none font-semibold text-xs border border-slate-100 resize-none focus:ring-2 focus:ring-rose-400/20 transition-all placeholder:text-slate-300 text-slate-700 leading-relaxed mb-2"
-                            />
-                            <button
-                                onClick={handleSaveSuggestion}
-                                className="w-full py-3 bg-rose-500 text-white rounded-2xl font-black text-xs hover:bg-rose-600 transition-colors shadow-md shadow-rose-500/10"
-                            >
-                                ⚡ 의견 등록하기
-                            </button>
-                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                            {/* 의견 등록 폼 (좌측 4칸) */}
+                            <div className="md:col-span-4 bg-slate-50 p-5 rounded-2xl border border-slate-100 h-fit">
+                                <h4 className="font-bold text-xs text-slate-600 mb-2">💡 의견 남기기</h4>
+                                <textarea
+                                    value={newSuggestion}
+                                    onChange={e => setNewSuggestion(e.target.value)}
+                                    placeholder="익명으로 팀을 위한 따뜻한 건의나 의견을 자유롭게 남겨보세요."
+                                    maxLength={300}
+                                    className="w-full h-32 p-3.5 bg-white rounded-xl outline-none font-semibold text-xs border border-slate-200 resize-none focus:ring-2 focus:ring-rose-400/20 transition-all placeholder:text-slate-300 text-slate-700 leading-relaxed mb-3"
+                                />
+                                <button
+                                    onClick={handleSaveSuggestion}
+                                    className="w-full py-3 bg-rose-500 text-white rounded-xl font-black text-xs hover:bg-rose-600 transition-colors shadow-md shadow-rose-500/10"
+                                >
+                                    ⚡ 의견 등록하기
+                                </button>
+                            </div>
 
-                        {/* 건의 피드 목록 */}
-                        <div className="space-y-3 overflow-y-auto max-h-[500px] pr-1 scrollbar-thin">
-                            {suggestions.length === 0 ? (
-                                <div className="text-center py-12 text-slate-300">
-                                    <p className="text-xs font-bold">아직 접수된 건의가 없습니다.</p>
-                                    <p className="text-[10px] mt-1">우리 팀의 첫 의견을 남겨보세요! 💡</p>
-                                </div>
-                            ) : (
-                                suggestions.map(s => {
-                                    const dateStr = s.createdAt ? new Date(s.createdAt).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-                                    return (
-                                        <div key={s.id} className="bg-rose-50/20 border border-rose-100/50 rounded-2xl p-4 scale-in flex flex-col hover:bg-rose-50/40 transition-all">
-                                            <div className="flex justify-between items-start gap-2 mb-2">
-                                                <span className="text-[9px] font-black text-rose-500 bg-rose-50 px-2 py-0.5 rounded-full">익명</span>
-                                                <button 
-                                                    onClick={() => handleDeleteSuggestion(s.id)}
-                                                    className="text-[10px] text-slate-300 hover:text-red-500 font-bold transition-colors px-1"
-                                                >
-                                                    ✕
-                                                </button>
-                                            </div>
-                                            <p className="text-slate-700 text-xs font-bold leading-relaxed mb-3 whitespace-pre-wrap">
-                                                {s.text}
-                                            </p>
-                                            <div className="flex justify-between items-center text-[10px]">
-                                                <span className="text-slate-300 font-semibold">{dateStr}</span>
-                                                <button 
-                                                    onClick={() => handleLikeSuggestion(s.id, s.likes)}
-                                                    className="flex items-center gap-1 bg-white hover:bg-rose-50 border border-slate-100 hover:border-rose-200 text-slate-500 hover:text-rose-600 px-2 py-1 rounded-lg transition-all font-bold"
-                                                >
-                                                    👍 공감 {s.likes || 0}
-                                                </button>
-                                            </div>
-                                        </div>
-                                    );
-                                })
-                            )}
+                            {/* 건의 피드 목록 (우측 8칸 - 넓은 2열 카드 리스트 구조) */}
+                            <div className="md:col-span-8">
+                                {suggestions.length === 0 ? (
+                                    <div className="text-center py-16 text-slate-300 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                                        <p className="text-sm font-bold">아직 접수된 건의가 없습니다.</p>
+                                        <p className="text-xs mt-1">우리 팀의 첫 의견을 남겨보세요! 💡</p>
+                                    </div>
+                                ) : (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto pr-2 scrollbar-thin">
+                                        {suggestions.map(s => {
+                                            const dateStr = s.createdAt ? new Date(s.createdAt).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+                                            return (
+                                                <div key={s.id} className="bg-rose-50/20 border border-rose-100/50 rounded-2xl p-4 scale-in flex flex-col justify-between hover:bg-rose-50/40 transition-all h-[180px]">
+                                                    <div>
+                                                        <div className="flex justify-between items-start gap-2 mb-2">
+                                                            <span className="text-[9px] font-black text-rose-500 bg-rose-50 px-2 py-0.5 rounded-full">익명</span>
+                                                            <button 
+                                                                onClick={() => handleDeleteSuggestion(s.id)}
+                                                                className="text-[10px] text-slate-300 hover:text-red-500 font-bold transition-colors px-1"
+                                                            >
+                                                                ✕
+                                                            </button>
+                                                        </div>
+                                                        <p className="text-slate-700 text-xs font-bold leading-relaxed line-clamp-4 overflow-y-auto max-h-[85px] scrollbar-none whitespace-pre-wrap">
+                                                            {s.text}
+                                                        </p>
+                                                    </div>
+                                                    <div className="flex justify-between items-center text-[10px] pt-2 border-t border-rose-100/30">
+                                                        <span className="text-slate-300 font-semibold">{dateStr}</span>
+                                                        <button 
+                                                            onClick={() => handleLikeSuggestion(s.id, s.likes)}
+                                                            className="flex items-center gap-1 bg-white hover:bg-rose-50 border border-slate-100 hover:border-rose-200 text-slate-500 hover:text-rose-600 px-2 py-1 rounded-lg transition-all font-bold"
+                                                        >
+                                                            👍 공감 {s.likes || 0}
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
+
                 </div>
 
             </div>
