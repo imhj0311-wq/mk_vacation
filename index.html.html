@@ -17,9 +17,9 @@
         .live-badge { display: inline-flex; align-items: center; gap: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 99px; padding: 4px 12px; margin-top: 8px; }
         .live-dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; animation: ping 1.5s infinite; }
         @keyframes ping { 0%,100%{opacity:1} 50%{opacity:.4} }
-        .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
-        .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #64748b; font-weight: 700; }
-        .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+        .member-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+        .member-legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #475569; }
+        .member-legend-dot { width: 10px; height: 10px; border-radius: 3px; }
         .panel-title { font-size: 16px; font-weight: 900; color: #6366f1; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
         .btn-add { background: #eef2ff; color: #6366f1; border: none; border-radius: 10px; width: 32px; height: 32px; font-size: 16px; cursor: pointer; }
         .btn-add:hover { background: #6366f1; color: #fff; }
@@ -100,25 +100,30 @@
         .loading { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #94a3b8; }
         .spinner { width: 32px; height: 32px; border: 4px solid #e0e7ff; border-top-color: #6366f1; border-radius: 50%; animation: spin .8s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* 색상 피커 */
+        .color-label { font-size: 10px; font-weight: 900; color: #94a3b8; margin-bottom: 8px; padding-left: 4px; }
+        .color-picker-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-bottom: 12px; }
+        .color-swatch { width: 100%; aspect-ratio: 1; border-radius: 8px; border: 3px solid transparent; cursor: pointer; transition: transform .1s, border-color .1s; }
+        .color-swatch:hover { transform: scale(1.15); }
+        .color-swatch.selected { border-color: #0f172a; transform: scale(1.15); }
+        .color-custom-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .color-custom-row label { font-size: 10px; font-weight: 700; color: #94a3b8; white-space: nowrap; }
+        .color-custom-row input[type=color] { width: 36px; height: 36px; border: none; border-radius: 8px; cursor: pointer; background: none; padding: 0; }
+        .color-preview { width: 36px; height: 36px; border-radius: 8px; border: 2px solid #e2e8f0; flex-shrink: 0; }
     </style>
 </head>
 <body>
-
 <div id="app">
     <div class="loading">
         <div class="spinner"></div>
         <p style="font-size:13px;font-weight:700">Firebase 연결 중...</p>
     </div>
 </div>
-
 <div class="toast" id="toast" style="display:none"></div>
-
-<!-- Firebase compat SDK (module 방식 아닌 글로벌 스크립트) -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-
 <script>
-// ── Firebase 초기화 ───────────────────────────────────────────────────────────
 const firebaseConfig = {
     apiKey: "AIzaSyDzoTTO74STfmq6KKXloM4YXOZeT5kycsE",
     authDomain: "vacationplan-73bdb.firebaseapp.com",
@@ -132,16 +137,15 @@ const db = firebase.firestore();
 const col = name => db.collection('vacation-team').doc('shared').collection(name);
 
 // ── 상수 ─────────────────────────────────────────────────────────────────────
-const COLORS = ['#6366f1','#ec4899','#10b981','#f59e0b','#3b82f6','#8b5cf6','#ef4444','#14b8a6'];
-const getColor = i => COLORS[i % COLORS.length];
-
-const TYPE_STYLE = {
-    '1.0'   : { bg:'#6366f122', border:'#6366f1', text:'#4338ca' },
-    'WELFARE': { bg:'#3b82f622', border:'#3b82f6', text:'#1d4ed8' },
-    '0.5'   : { bg:'#f59e0b22', border:'#f59e0b', text:'#b45309' },
-    '0.25'  : { bg:'#ec489922', border:'#ec4899', text:'#9d174d' },
-    'MANO'  : { bg:'#10b98122', border:'#10b981', text:'#065f46' },
-};
+// 기본 팔레트 (20가지 뚜렷하게 구분되는 색)
+const PALETTE = [
+    '#ef4444','#f97316','#f59e0b','#eab308','#84cc16',
+    '#22c55e','#10b981','#14b8a6','#06b6d4','#3b82f6',
+    '#6366f1','#8b5cf6','#a855f7','#ec4899','#f43f5e',
+    '#64748b','#0ea5e9','#d97706','#16a34a','#7c3aed'
+];
+const DEFAULT_COLORS = ['#6366f1','#ec4899','#10b981','#f59e0b','#3b82f6','#8b5cf6','#ef4444','#14b8a6','#f97316','#06b6d4'];
+const getDefaultColor = i => DEFAULT_COLORS[i % DEFAULT_COLORS.length];
 
 const SUB_OPTIONS = {
     '1.0' : ['연차'],
@@ -149,7 +153,6 @@ const SUB_OPTIONS = {
     '0.25': ['반반차(09-11)','반반차(11-13)','반반차(14-16)','반반차(16-18)'],
     'MANO': ['오전마노(2h 늦참)','오후마노(2h 조퇴)'],
 };
-
 const getChipLabel = v => {
     if (v.type==='1.0') return '연차';
     if (v.type==='WELFARE') return v.subType || '복지 연차';
@@ -163,6 +166,7 @@ const getChipLabel = v => {
 let members=[], vacations=[], suggestions=[];
 let curDate = new Date();
 let editingMemberId=null, editingVacationId=null, currentSubType='';
+let selectedColor = '#6366f1';
 
 // ── Firebase 구독 ─────────────────────────────────────────────────────────────
 let initCount = 0;
@@ -174,7 +178,6 @@ function onInit() {
         render();
     }
 }
-
 col('members').onSnapshot(snap => {
     members = snap.docs.map(d => ({id:d.id,...d.data()}));
     if (initCount >= 3) render();
@@ -204,10 +207,7 @@ function buildLayout() {
                     <span style="font-size:11px;font-weight:700;color:#16a34a">LIVE</span>
                 </div>
             </div>
-            <div class="legend">
-                ${[['#6366f1','연차'],['#3b82f6','복지 연차'],['#f59e0b','반차'],['#ec4899','반반차'],['#10b981','마노']]
-                  .map(([c,l])=>`<div class="legend-item"><span class="legend-dot" style="background:${c}"></span>${l}</div>`).join('')}
-            </div>
+            <div id="member-legend" class="member-legend"></div>
         </header>
         <div class="grid-main">
             <div>
@@ -256,23 +256,32 @@ function buildLayout() {
             </div>
         </div>
     </div>
-
     <!-- 멤버 모달 -->
     <div class="modal-bg" id="modal-member" style="display:none">
-        <div class="modal">
+        <div class="modal" style="max-width:480px">
             <div class="modal-title">
                 <span id="modal-member-title">멤버 등록</span>
                 <button class="btn-danger" id="modal-member-del" onclick="deleteMember()" style="display:none">🗑 삭제</button>
             </div>
             <input type="text" id="inp-member-name" placeholder="이름" onkeydown="if(event.key==='Enter')saveMember()">
             <input type="number" id="inp-member-total" placeholder="부여 연차 (예: 15, 11.5)" step="0.25" min="0">
+
+            <!-- 색상 피커 -->
+            <div class="color-label">🎨 캘린더 표시 색상</div>
+            <div class="color-picker-grid" id="color-picker-grid"></div>
+            <div class="color-custom-row">
+                <label>직접 입력</label>
+                <input type="color" id="inp-color-custom" oninput="onCustomColor(this.value)">
+                <div class="color-preview" id="color-preview"></div>
+                <span id="color-hex-label" style="font-size:11px;font-weight:700;color:#94a3b8"></span>
+            </div>
+
             <div class="modal-footer">
                 <button class="btn-cancel" onclick="closeModal('modal-member')">취소</button>
                 <button class="btn-save" onclick="saveMember()" id="btn-member-save">등록</button>
             </div>
         </div>
     </div>
-
     <!-- 일정 모달 -->
     <div class="modal-bg" id="modal-vacation" style="display:none">
         <div class="modal" style="max-width:480px">
@@ -308,11 +317,52 @@ function buildLayout() {
         </div>
     </div>`;
 }
-
 function attachModalListeners() {
     document.querySelectorAll('.modal-bg').forEach(bg => {
         bg.addEventListener('click', e => { if(e.target===bg) bg.style.display='none'; });
     });
+}
+
+// ── 색상 피커 헬퍼 ────────────────────────────────────────────────────────────
+function getMemberColor(m, idx) {
+    return m.color || getDefaultColor(idx);
+}
+
+function buildColorPicker(currentColor) {
+    const grid = document.getElementById('color-picker-grid');
+    if (!grid) return;
+    grid.innerHTML = PALETTE.map(c => `
+        <div class="color-swatch${c===currentColor?' selected':''}"
+             style="background:${c}"
+             onclick="selectPaletteColor('${c}')"
+             title="${c}"></div>
+    `).join('');
+    updateColorPreview(currentColor);
+}
+
+function selectPaletteColor(c) {
+    selectedColor = c;
+    document.querySelectorAll('.color-swatch').forEach(s => {
+        s.classList.toggle('selected', s.style.background === c || s.style.backgroundColor === c);
+    });
+    document.getElementById('inp-color-custom').value = c;
+    updateColorPreview(c);
+}
+
+function onCustomColor(c) {
+    selectedColor = c;
+    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+    updateColorPreview(c);
+}
+
+function updateColorPreview(c) {
+    selectedColor = c;
+    const prev = document.getElementById('color-preview');
+    const lbl = document.getElementById('color-hex-label');
+    if (prev) prev.style.background = c;
+    if (lbl) lbl.textContent = c.toUpperCase();
+    const inp = document.getElementById('inp-color-custom');
+    if (inp) inp.value = c;
 }
 
 // ── 렌더 ─────────────────────────────────────────────────────────────────────
@@ -324,13 +374,19 @@ function render() {
 
 function renderMembers() {
     const el = document.getElementById('member-list');
+    const legendEl = document.getElementById('member-legend');
     if (!el) return;
-    if (!members.length) { el.innerHTML='<div class="empty-msg">멤버를 추가하세요.</div>'; return; }
-    el.innerHTML = [...members].sort((a,b)=>a.name.localeCompare(b.name)).map(m => {
+    if (!members.length) {
+        el.innerHTML='<div class="empty-msg">멤버를 추가하세요.</div>';
+        if (legendEl) legendEl.innerHTML = '';
+        return;
+    }
+    const sorted = [...members].sort((a,b) => a.name.localeCompare(b.name));
+    el.innerHTML = sorted.map((m, i) => {
         const used = calcUsed(m.id);
         const remVal = m.total - used;
         const rem = Number.isInteger(remVal) ? String(remVal) : remVal.toFixed(2).replace(/\.?0+$/,'');
-        const color = getColor(members.indexOf(m));
+        const color = getMemberColor(m, i);
         return `<div class="member-row" onclick="openEditMember('${m.id}')">
             <div class="member-name"><span class="member-dot" style="background:${color}"></span>${m.name}</div>
             <div class="member-num">${m.total}</div>
@@ -338,6 +394,15 @@ function renderMembers() {
             <div class="member-rem">${rem}</div>
         </div>`;
     }).join('');
+
+    if (legendEl) {
+        legendEl.innerHTML = sorted.map((m, i) =>
+            `<div class="member-legend-item">
+                <span class="member-legend-dot" style="background:${getMemberColor(m,i)}"></span>${m.name}
+            </div>`
+        ).join('');
+    }
+
     const sl = document.getElementById('stat-line');
     if (sl) sl.textContent = `멤버: ${members.length}명 · 일정: ${vacations.length}건`;
 }
@@ -351,8 +416,12 @@ function renderCalendar() {
     const days = new Date(y,m+1,0).getDate();
     const firstDow = new Date(y,m,1).getDay();
     const todayStr = new Date().toISOString().split('T')[0];
+
+    // 멤버별 색상 맵
+    const sorted = [...members].sort((a,b) => a.name.localeCompare(b.name));
     const colorMap = {};
-    members.forEach((mb,i) => { colorMap[mb.id] = getColor(i); });
+    sorted.forEach((mb, i) => { colorMap[mb.id] = getMemberColor(mb, i); });
+
     const dows = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
     const dowCls = ['dow-sun','dow-wd','dow-wd','dow-wd','dow-wd','dow-wd','dow-sat'];
     let html = dows.map((d,i)=>`<div class="cal-dow ${dowCls[i]}">${d}</div>`).join('');
@@ -365,10 +434,11 @@ function renderCalendar() {
         const dnc = isToday?'day-today-num':dow===0?'day-sun':dow===6?'day-sat':'day-wd';
         const chips = todays.map(v => {
             const mb = members.find(x=>x.id===v.memberId);
-            const st = TYPE_STYLE[v.type]||TYPE_STYLE['1.0'];
-            return `<div class="chip" style="background:${st.bg};border-left-color:${st.border}" onclick="event.stopPropagation();openEditVacation('${v.id}')">
-                <div class="chip-name" style="color:${st.text}">${mb?.name||'?'}</div>
-                <div class="chip-type" style="color:${st.border}">${getChipLabel(v)}</div>
+            const memberColor = colorMap[v.memberId] || '#6366f1';
+            const bg = memberColor + '22';
+            return `<div class="chip" style="background:${bg};border-left-color:${memberColor}" onclick="event.stopPropagation();openEditVacation('${v.id}')">
+                <div class="chip-name" style="color:${memberColor}">${mb?.name||'?'}</div>
+                <div class="chip-type" style="color:${memberColor};opacity:0.75">${getChipLabel(v)}</div>
             </div>`;
         }).join('');
         html += `<div class="cal-day${isToday?' today':''}" onclick="openAddVacation('${ds}')">
@@ -424,40 +494,49 @@ function goToday(){ curDate=new Date(); renderCalendar(); }
 // ── 멤버 모달 ─────────────────────────────────────────────────────────────────
 function openAddMember(){
     editingMemberId=null;
+    const sorted = [...members].sort((a,b)=>a.name.localeCompare(b.name));
+    const defaultColor = getDefaultColor(sorted.length);
+    selectedColor = defaultColor;
     document.getElementById('modal-member-title').textContent='멤버 등록';
     document.getElementById('modal-member-del').style.display='none';
     document.getElementById('btn-member-save').textContent='등록';
     document.getElementById('inp-member-name').value='';
     document.getElementById('inp-member-total').value='15';
     document.getElementById('modal-member').style.display='flex';
-    setTimeout(()=>document.getElementById('inp-member-name').focus(),50);
+    setTimeout(() => {
+        buildColorPicker(defaultColor);
+        document.getElementById('inp-member-name').focus();
+    }, 50);
 }
-
 function openEditMember(id){
     const m=members.find(x=>x.id===id); if(!m) return;
     editingMemberId=id;
+    const sorted = [...members].sort((a,b)=>a.name.localeCompare(b.name));
+    const idx = sorted.findIndex(x=>x.id===id);
+    const currentColor = getMemberColor(m, idx);
+    selectedColor = currentColor;
     document.getElementById('modal-member-title').textContent='멤버 수정';
     document.getElementById('modal-member-del').style.display='';
     document.getElementById('btn-member-save').textContent='수정 완료';
     document.getElementById('inp-member-name').value=m.name;
     document.getElementById('inp-member-total').value=m.total;
     document.getElementById('modal-member').style.display='flex';
+    setTimeout(() => buildColorPicker(currentColor), 50);
 }
-
 async function saveMember(){
     const name=document.getElementById('inp-member-name').value.trim();
     const total=parseFloat(document.getElementById('inp-member-total').value)||0;
     if(!name) return;
+    const data = { name, total, color: selectedColor };
     if(editingMemberId){
-        await col('members').doc(editingMemberId).update({name,total});
+        await col('members').doc(editingMemberId).update(data);
         showToast('멤버가 수정되었습니다 ✓');
     } else {
-        await col('members').add({name,total});
+        await col('members').add(data);
         showToast('멤버가 등록되었습니다 ✓');
     }
     closeModal('modal-member');
 }
-
 async function deleteMember(){
     if(!editingMemberId) return;
     if(!confirm('멤버를 삭제할까요? 해당 멤버의 모든 일정도 삭제됩니다.')) return;
@@ -475,7 +554,6 @@ function onTypeChange(){
     renderSubOptions(type, type==='WELFARE'?'':(SUB_OPTIONS[type]||[])[0]);
     document.getElementById('end-date-col').style.display=(type==='1.0'||type==='WELFARE')?'':'none';
 }
-
 function renderSubOptions(type,selected){
     const area=document.getElementById('sub-options-area');
     currentSubType=selected;
@@ -486,12 +564,10 @@ function renderSubOptions(type,selected){
         area.innerHTML=`<div class="sub-grid">${opts.map(o=>`<button class="sub-btn${o===selected?' active':''}" onclick="selectSub('${o}')">${o}</button>`).join('')}</div>`;
     }
 }
-
 function selectSub(opt){
     currentSubType=opt;
     document.querySelectorAll('.sub-btn').forEach(b=>b.classList.toggle('active',b.textContent===opt));
 }
-
 function openAddVacation(ds){
     if(!members.length){ alert('멤버를 먼저 등록해주세요.'); return; }
     editingVacationId=null;
@@ -505,7 +581,6 @@ function openAddVacation(ds){
     document.getElementById('end-date-col').style.display='';
     document.getElementById('modal-vacation').style.display='flex';
 }
-
 function openEditVacation(id){
     const v=vacations.find(x=>x.id===id); if(!v) return;
     editingVacationId=id;
@@ -519,7 +594,6 @@ function openEditVacation(id){
     document.getElementById('end-date-col').style.display=(v.type==='1.0'||v.type==='WELFARE')?'':'none';
     document.getElementById('modal-vacation').style.display='flex';
 }
-
 async function saveVacation(){
     const memberId=document.getElementById('inp-vac-member').value;
     const type=document.getElementById('inp-vac-type').value;
@@ -538,7 +612,6 @@ async function saveVacation(){
     }
     closeModal('modal-vacation');
 }
-
 async function deleteVacation(){
     if(!editingVacationId) return;
     if(!confirm('일정을 삭제할까요?')) return;
@@ -555,20 +628,17 @@ async function saveSuggestion(){
     document.getElementById('sug-input').value='';
     showToast('의견이 등록되었습니다 ⚡');
 }
-
 async function deleteSuggestion(id){
     if(!confirm('이 건의사항을 삭제할까요?')) return;
     await col('suggestions').doc(id).delete();
     showToast('건의사항이 삭제되었습니다');
 }
-
 async function likeSuggestion(id,cur){
     await col('suggestions').doc(id).update({likes:cur+1});
 }
 
 // ── 유틸 ─────────────────────────────────────────────────────────────────────
 function closeModal(id){ document.getElementById(id).style.display='none'; }
-
 let toastTimer;
 function showToast(msg){
     const el=document.getElementById('toast');
