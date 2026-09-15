@@ -17,30 +17,41 @@
         .live-badge { display: inline-flex; align-items: center; gap: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 99px; padding: 4px 12px; margin-top: 8px; }
         .live-dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; animation: ping 1.5s infinite; }
         @keyframes ping { 0%,100%{opacity:1} 50%{opacity:.4} }
-        .member-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
-        .member-legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #475569; }
+        .member-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+        .member-legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #475569; cursor: pointer; padding: 5px 11px; border-radius: 99px; border: 1px solid transparent; background: #fff; transition: opacity .12s, background .12s, border-color .12s; user-select: none; }
+        .member-legend-item:hover { background: #f1f5f9; }
+        .member-legend-item.dimmed { opacity: .32; }
+        .member-legend-item.active { background: #eef2ff; border-color: #a5b4fc; color: #4338ca; opacity: 1; }
+        .member-legend-item.reset { background: #0f172a; color: #fff; border-color: #0f172a; }
+        .member-legend-item.reset:hover { background: #334155; }
         .member-legend-dot { width: 10px; height: 10px; border-radius: 3px; }
         .panel-title { font-size: 16px; font-weight: 900; color: #6366f1; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
         .btn-add { background: #eef2ff; color: #6366f1; border: none; border-radius: 10px; width: 32px; height: 32px; font-size: 16px; cursor: pointer; }
         .btn-add:hover { background: #6366f1; color: #fff; }
-        .member-header { display: grid; grid-template-columns: 1fr 40px 40px 50px; gap: 4px; padding: 0 8px; margin-bottom: 6px; }
+        .member-header { display: grid; grid-template-columns: 1fr 40px 40px 56px; gap: 4px; padding: 0 8px; margin-bottom: 6px; }
         .member-header span { font-size: 10px; font-weight: 900; color: #cbd5e1; text-align: center; }
         .member-header span:first-child { text-align: left; }
-        .member-row { display: grid; grid-template-columns: 1fr 40px 40px 50px; gap: 4px; align-items: center; padding: 6px 8px; border-radius: 12px; cursor: pointer; transition: background .15s; }
+        .member-row { display: grid; grid-template-columns: 1fr 40px 40px 56px; gap: 4px; align-items: center; padding: 6px 8px; border-radius: 12px; cursor: pointer; transition: background .15s, opacity .15s; }
         .member-row:hover { background: #f8fafc; }
+        .member-row.dimmed { opacity: .35; }
+        .member-row.active { background: #eef2ff; }
         .member-name { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #334155; }
         .member-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
         .member-num { text-align: center; font-size: 12px; color: #94a3b8; }
         .member-used { text-align: center; font-size: 12px; font-weight: 700; color: #f43f5e; }
         .member-rem { text-align: center; font-size: 12px; font-weight: 900; color: #6366f1; }
+        .adj-mark { font-size: 9px; color: #f59e0b; font-weight: 900; margin-left: 1px; }
         .empty-msg { text-align: center; padding: 32px; color: #cbd5e1; font-size: 13px; }
         .info-card { background: #16a34a; border-radius: 24px; padding: 20px; color: #fff; margin-top: 16px; }
         .info-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
         .info-card p { font-size: 10px; opacity: .8; line-height: 1.6; }
         .info-card .note { font-size: 10px; color: #bbf7d0; margin-top: 6px; font-weight: 600; }
         .info-card .stat { font-size: 10px; opacity: .5; margin-top: 10px; }
-        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .cal-title { font-size: 22px; font-weight: 900; }
+        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; flex-wrap: wrap; }
+        .cal-title { font-size: 22px; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+        .cal-filter-tag { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px; }
+        .cal-filter-x { background: none; border: none; cursor: pointer; font-weight: 900; font-size: 11px; color: inherit; opacity: .6; padding: 0; }
+        .cal-filter-x:hover { opacity: 1; }
         .cal-nav { display: flex; gap: 6px; background: #f8fafc; padding: 6px; border-radius: 16px; }
         .cal-btn { background: none; border: none; cursor: pointer; padding: 6px 10px; border-radius: 10px; font-size: 13px; color: #475569; }
         .cal-btn:hover { background: #fff; }
@@ -81,7 +92,7 @@
         .sug-like:hover { background: #fff1f2; border-color: #fecdd3; color: #f43f5e; }
         .sug-empty { text-align: center; padding: 48px; color: #cbd5e1; background: #f8fafc; border: 2px dashed #e2e8f0; border-radius: 16px; }
         .modal-bg { position: fixed; inset: 0; background: #0f172a99; display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; backdrop-filter: blur(4px); }
-        .modal { background: #fff; border-radius: 24px; padding: 28px; width: 100%; max-width: 440px; }
+        .modal { background: #fff; border-radius: 24px; padding: 28px; width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto; }
         .modal-title { font-size: 18px; font-weight: 900; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
         .modal input, .modal select { width: 100%; padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; font-size: 13px; font-family: inherit; font-weight: 700; outline: none; margin-bottom: 10px; color: #0f172a; }
         .modal .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
@@ -111,6 +122,17 @@
         .color-custom-row label { font-size: 10px; font-weight: 700; color: #94a3b8; white-space: nowrap; }
         .color-custom-row input[type=color] { width: 36px; height: 36px; border: none; border-radius: 8px; cursor: pointer; background: none; padding: 0; }
         .color-preview { width: 36px; height: 36px; border-radius: 8px; border: 2px solid #e2e8f0; flex-shrink: 0; }
+
+        /* 잔여 보정 */
+        .balance-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+        .balance-box h5 { font-size: 11px; font-weight: 900; color: #b45309; margin-bottom: 4px; }
+        .balance-box .desc { font-size: 10px; color: #a16207; line-height: 1.6; margin-bottom: 10px; }
+        .balance-calc { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; color: #92400e; background: #fef3c7; border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; }
+        .balance-calc b { font-size: 13px; color: #b45309; }
+        .balance-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .balance-row input { margin-bottom: 0 !important; background: #fff !important; border-color: #fde68a !important; }
+        .btn-reset-adj { padding: 12px; font-size: 11px; font-weight: 800; color: #b45309; background: #fff; border: 1px solid #fde68a; border-radius: 14px; cursor: pointer; }
+        .btn-reset-adj:hover { background: #fef3c7; }
     </style>
 </head>
 <body>
@@ -137,7 +159,6 @@ const db = firebase.firestore();
 const col = name => db.collection('vacation-team').doc('shared').collection(name);
 
 // ── 상수 ─────────────────────────────────────────────────────────────────────
-// 기본 팔레트 (20가지 뚜렷하게 구분되는 색)
 const PALETTE = [
     '#ef4444','#f97316','#f59e0b','#eab308','#84cc16',
     '#22c55e','#10b981','#14b8a6','#06b6d4','#3b82f6',
@@ -167,6 +188,7 @@ let members=[], vacations=[], suggestions=[];
 let curDate = new Date();
 let editingMemberId=null, editingVacationId=null, currentSubType='';
 let selectedColor = '#6366f1';
+let filterMemberId = null;   // ← 캘린더 멤버 필터
 
 // ── Firebase 구독 ─────────────────────────────────────────────────────────────
 let initCount = 0;
@@ -208,6 +230,7 @@ function buildLayout() {
                 </div>
             </div>
             <div id="member-legend" class="member-legend"></div>
+            <p style="font-size:10px;color:#cbd5e1;font-weight:700;margin-top:8px">이름을 누르면 그 사람 일정만 캘린더에 표시됩니다</p>
         </header>
         <div class="grid-main">
             <div>
@@ -224,6 +247,7 @@ function buildLayout() {
                     <h4>☁️ 1본부 2팀 휴가 관리 페이지</h4>
                     <p>불편 사항은 팀장에게 공유.</p>
                     <p class="note">※ 복지 연차 및 마노데이는 개인 연차 일수에서 제외됩니다.</p>
+                    <p class="note">※ 연차 사용일 계산 시 주말은 자동 제외됩니다. 공휴일 등으로 값이 다르면 멤버를 눌러 잔여를 직접 맞출 수 있습니다.</p>
                     <p class="stat" id="stat-line"></p>
                 </div>
             </div>
@@ -264,7 +288,27 @@ function buildLayout() {
                 <button class="btn-danger" id="modal-member-del" onclick="deleteMember()" style="display:none">🗑 삭제</button>
             </div>
             <input type="text" id="inp-member-name" placeholder="이름" onkeydown="if(event.key==='Enter')saveMember()">
-            <input type="number" id="inp-member-total" placeholder="부여 연차 (예: 15, 11.5)" step="0.25" min="0">
+            <input type="number" id="inp-member-total" placeholder="부여 연차 (예: 15, 11.5)" step="0.25" min="0" oninput="refreshBalancePreview()">
+
+            <!-- 잔여 보정 -->
+            <div class="balance-box" id="balance-box" style="display:none">
+                <h5>🧮 잔여 연차 맞추기</h5>
+                <p class="desc">공휴일, 대시보드 등록 전 사용분, 이월 연차 등으로 계산값이 실제와 다를 때 사용합니다. 잔여를 직접 입력하면 보정값이 자동 계산됩니다.</p>
+                <div class="balance-calc">
+                    <span id="balance-formula"></span>
+                    <b id="balance-result"></b>
+                </div>
+                <div class="balance-row">
+                    <div>
+                        <div class="date-label">실제 잔여 (직접 입력)</div>
+                        <input type="number" id="inp-member-remain" step="0.25" oninput="onRemainInput(this.value)">
+                    </div>
+                    <div>
+                        <div class="date-label">보정값 (±)</div>
+                        <input type="number" id="inp-member-adjust" step="0.25" value="0" oninput="onAdjustInput(this.value)">
+                    </div>
+                </div>
+            </div>
 
             <!-- 색상 피커 -->
             <div class="color-label">🎨 캘린더 표시 색상</div>
@@ -365,12 +409,24 @@ function updateColorPreview(c) {
     if (inp) inp.value = c;
 }
 
+// ── 멤버 필터 ─────────────────────────────────────────────────────────────────
+function toggleFilter(id) {
+    filterMemberId = (filterMemberId === id) ? null : id;
+    render();
+}
+function clearFilter() {
+    filterMemberId = null;
+    render();
+}
+
 // ── 렌더 ─────────────────────────────────────────────────────────────────────
 function render() {
     renderMembers();
     renderCalendar();
     renderSuggestions();
 }
+
+const fmtNum = n => Number.isInteger(n) ? String(n) : parseFloat(n.toFixed(2)).toString();
 
 function renderMembers() {
     const el = document.getElementById('member-list');
@@ -384,23 +440,28 @@ function renderMembers() {
     const sorted = [...members].sort((a,b) => a.name.localeCompare(b.name));
     el.innerHTML = sorted.map((m, i) => {
         const used = calcUsed(m.id);
-        const remVal = m.total - used;
-        const rem = Number.isInteger(remVal) ? String(remVal) : remVal.toFixed(2).replace(/\.?0+$/,'');
+        const adj = Number(m.adjust) || 0;
+        const rem = fmtNum((m.total - used) + adj);
         const color = getMemberColor(m, i);
-        return `<div class="member-row" onclick="openEditMember('${m.id}')">
+        const cls = filterMemberId ? (filterMemberId===m.id ? ' active' : ' dimmed') : '';
+        const adjMark = adj ? `<span class="adj-mark" title="보정 ${adj>0?'+':''}${fmtNum(adj)}">✎</span>` : '';
+        return `<div class="member-row${cls}" onclick="openEditMember('${m.id}')" title="${m.name} · 부여 ${m.total} / 사용 ${fmtNum(used)}${adj?` / 보정 ${adj>0?'+':''}${fmtNum(adj)}`:''}">
             <div class="member-name"><span class="member-dot" style="background:${color}"></span>${m.name}</div>
             <div class="member-num">${m.total}</div>
-            <div class="member-used">${used}</div>
-            <div class="member-rem">${rem}</div>
+            <div class="member-used">${fmtNum(used)}</div>
+            <div class="member-rem">${rem}${adjMark}</div>
         </div>`;
     }).join('');
 
     if (legendEl) {
-        legendEl.innerHTML = sorted.map((m, i) =>
-            `<div class="member-legend-item">
+        const items = sorted.map((m, i) => {
+            const cls = filterMemberId ? (filterMemberId===m.id ? ' active' : ' dimmed') : '';
+            return `<div class="member-legend-item${cls}" onclick="toggleFilter('${m.id}')">
                 <span class="member-legend-dot" style="background:${getMemberColor(m,i)}"></span>${m.name}
-            </div>`
-        ).join('');
+            </div>`;
+        }).join('');
+        const reset = filterMemberId ? `<div class="member-legend-item reset" onclick="clearFilter()">✕ 전체 보기</div>` : '';
+        legendEl.innerHTML = items + reset;
     }
 
     const sl = document.getElementById('stat-line');
@@ -412,15 +473,29 @@ function renderCalendar() {
     const tl = document.getElementById('cal-title');
     if (!el || !tl) return;
     const y = curDate.getFullYear(), m = curDate.getMonth();
-    tl.textContent = `${y}년 ${m+1}월`;
-    const days = new Date(y,m+1,0).getDate();
-    const firstDow = new Date(y,m,1).getDay();
-    const todayStr = new Date().toISOString().split('T')[0];
 
-    // 멤버별 색상 맵
     const sorted = [...members].sort((a,b) => a.name.localeCompare(b.name));
     const colorMap = {};
     sorted.forEach((mb, i) => { colorMap[mb.id] = getMemberColor(mb, i); });
+
+    let tag = '';
+    if (filterMemberId) {
+        const fm = members.find(x=>x.id===filterMemberId);
+        if (fm) {
+            const c = colorMap[filterMemberId] || '#6366f1';
+            tag = `<span class="cal-filter-tag" style="background:${c}1a;color:${c}">
+                     ${fm.name}만 보기
+                     <button class="cal-filter-x" onclick="clearFilter()">✕</button>
+                   </span>`;
+        } else {
+            filterMemberId = null;
+        }
+    }
+    tl.innerHTML = `<span>${y}년 ${m+1}월</span>${tag}`;
+
+    const days = new Date(y,m+1,0).getDate();
+    const firstDow = new Date(y,m,1).getDay();
+    const todayStr = toDateStr(new Date());
 
     const dows = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
     const dowCls = ['dow-sun','dow-wd','dow-wd','dow-wd','dow-wd','dow-wd','dow-sat'];
@@ -428,9 +503,12 @@ function renderCalendar() {
     for (let i=0;i<firstDow;i++) html+='<div></div>';
     for (let d=1;d<=days;d++) {
         const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-        const todays = vacations.filter(v => ds>=v.startDate && ds<=(v.endDate||v.startDate));
+        const todays = vacations.filter(v =>
+            ds>=v.startDate && ds<=(v.endDate||v.startDate) &&
+            (!filterMemberId || v.memberId===filterMemberId)
+        );
         const isToday = todayStr===ds;
-        const dow = new Date(ds).getDay();
+        const dow = new Date(y, m, d).getDay();
         const dnc = isToday?'day-today-num':dow===0?'day-sun':dow===6?'day-sat':'day-wd';
         const chips = todays.map(v => {
             const mb = members.find(x=>x.id===v.memberId);
@@ -475,13 +553,28 @@ function renderSuggestions() {
 }
 
 // ── 연산 ──────────────────────────────────────────────────────────────────────
+function toDateStr(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function parseDate(s) {
+    const [y,m,d] = s.split('-').map(Number);
+    return new Date(y, m-1, d);
+}
+// 주말(토·일)을 제외한 실근무일 수
+function countWeekdays(start, end) {
+    const s = parseDate(start), e = parseDate(end||start);
+    if (e < s) return 0;
+    let cnt = 0;
+    for (let d = new Date(s); d <= e; d.setDate(d.getDate()+1)) {
+        const dow = d.getDay();
+        if (dow !== 0 && dow !== 6) cnt++;
+    }
+    return cnt;
+}
 function calcUsed(mid) {
     const raw = vacations.filter(v=>v.memberId===mid).reduce((acc,v)=>{
         if(v.type==='MANO'||v.type==='WELFARE') return acc;
-        if(v.type==='1.0'){
-            const diff=Math.ceil(Math.abs(new Date(v.endDate||v.startDate)-new Date(v.startDate))/86400000)+1;
-            return acc+diff;
-        }
+        if(v.type==='1.0') return acc + countWeekdays(v.startDate, v.endDate||v.startDate);
         return acc+parseFloat(v.type);
     },0);
     return Number.isInteger(raw)?raw:parseFloat(raw.toFixed(2));
@@ -491,9 +584,37 @@ function calcUsed(mid) {
 function changeMonth(d){ curDate=new Date(curDate.getFullYear(),curDate.getMonth()+d,1); renderCalendar(); }
 function goToday(){ curDate=new Date(); renderCalendar(); }
 
+// ── 잔여 보정 ─────────────────────────────────────────────────────────────────
+let editingUsed = 0;
+function refreshBalancePreview() {
+    const box = document.getElementById('balance-box');
+    if (!box || box.style.display === 'none') return;
+    const total = parseFloat(document.getElementById('inp-member-total').value) || 0;
+    const adj = parseFloat(document.getElementById('inp-member-adjust').value) || 0;
+    const rem = (total - editingUsed) + adj;
+    document.getElementById('balance-formula').textContent =
+        `부여 ${fmtNum(total)} − 사용 ${fmtNum(editingUsed)}${adj ? ` ${adj>0?'+':'−'} 보정 ${fmtNum(Math.abs(adj))}` : ''} =`;
+    document.getElementById('balance-result').textContent = `잔여 ${fmtNum(rem)}일`;
+}
+function onAdjustInput() {
+    const total = parseFloat(document.getElementById('inp-member-total').value) || 0;
+    const adj = parseFloat(document.getElementById('inp-member-adjust').value) || 0;
+    document.getElementById('inp-member-remain').value = fmtNum((total - editingUsed) + adj);
+    refreshBalancePreview();
+}
+function onRemainInput(val) {
+    if (val === '') return;
+    const total = parseFloat(document.getElementById('inp-member-total').value) || 0;
+    const want = parseFloat(val) || 0;
+    const adj = want - (total - editingUsed);
+    document.getElementById('inp-member-adjust').value = fmtNum(adj);
+    refreshBalancePreview();
+}
+
 // ── 멤버 모달 ─────────────────────────────────────────────────────────────────
 function openAddMember(){
     editingMemberId=null;
+    editingUsed=0;
     const sorted = [...members].sort((a,b)=>a.name.localeCompare(b.name));
     const defaultColor = getDefaultColor(sorted.length);
     selectedColor = defaultColor;
@@ -502,6 +623,8 @@ function openAddMember(){
     document.getElementById('btn-member-save').textContent='등록';
     document.getElementById('inp-member-name').value='';
     document.getElementById('inp-member-total').value='15';
+    document.getElementById('inp-member-adjust').value='0';
+    document.getElementById('balance-box').style.display='none';
     document.getElementById('modal-member').style.display='flex';
     setTimeout(() => {
         buildColorPicker(defaultColor);
@@ -511,6 +634,7 @@ function openAddMember(){
 function openEditMember(id){
     const m=members.find(x=>x.id===id); if(!m) return;
     editingMemberId=id;
+    editingUsed = calcUsed(id);
     const sorted = [...members].sort((a,b)=>a.name.localeCompare(b.name));
     const idx = sorted.findIndex(x=>x.id===id);
     const currentColor = getMemberColor(m, idx);
@@ -520,14 +644,19 @@ function openEditMember(id){
     document.getElementById('btn-member-save').textContent='수정 완료';
     document.getElementById('inp-member-name').value=m.name;
     document.getElementById('inp-member-total').value=m.total;
+    document.getElementById('inp-member-adjust').value = fmtNum(Number(m.adjust)||0);
+    document.getElementById('balance-box').style.display='';
+    document.getElementById('inp-member-remain').value = fmtNum((m.total - editingUsed) + (Number(m.adjust)||0));
+    refreshBalancePreview();
     document.getElementById('modal-member').style.display='flex';
     setTimeout(() => buildColorPicker(currentColor), 50);
 }
 async function saveMember(){
     const name=document.getElementById('inp-member-name').value.trim();
     const total=parseFloat(document.getElementById('inp-member-total').value)||0;
+    const adjust=parseFloat(document.getElementById('inp-member-adjust').value)||0;
     if(!name) return;
-    const data = { name, total, color: selectedColor };
+    const data = { name, total, adjust, color: selectedColor };
     if(editingMemberId){
         await col('members').doc(editingMemberId).update(data);
         showToast('멤버가 수정되었습니다 ✓');
@@ -544,6 +673,7 @@ async function deleteMember(){
     vacations.filter(v=>v.memberId===editingMemberId).forEach(v=>batch.delete(col('vacations').doc(v.id)));
     batch.delete(col('members').doc(editingMemberId));
     await batch.commit();
+    if (filterMemberId === editingMemberId) filterMemberId = null;
     closeModal('modal-member');
     showToast('멤버가 삭제되었습니다');
 }
@@ -573,7 +703,7 @@ function openAddVacation(ds){
     editingVacationId=null;
     document.getElementById('modal-vac-title').textContent='일정 등록';
     document.getElementById('modal-vac-del').style.display='none';
-    document.getElementById('inp-vac-member').innerHTML=members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+    document.getElementById('inp-vac-member').innerHTML=members.map(m=>`<option value="${m.id}"${m.id===filterMemberId?' selected':''}>${m.name}</option>`).join('');
     document.getElementById('inp-vac-type').value='1.0';
     renderSubOptions('1.0','연차');
     document.getElementById('inp-vac-start').value=ds;
